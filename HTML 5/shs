@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محول الوحدات الفيزيائية</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      color: #0d47a1;
+      margin-bottom: 5px;
+      animation: slideDown 1.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .welcome {
+      color: #1565c0;
+      font-weight: bold;
+      margin-bottom: 20px;
+      animation: fadeIn 2s ease;
+    }
+
+    .converter {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 330px;
+      text-align: center;
+      animation: slideUp 1.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    select, input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #90caf9;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    select:focus, input:focus {
+      box-shadow: 0 0 10px #64b5f6;
+      outline: none;
+    }
+
+    button {
+      background: #0d47a1;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1565c0;
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #1a237e;
+      animation: fadeIn 1.5s ease;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #0d47a1;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>محول الوحدات الفيزيائية</h1>
+  <div class="welcome" id="welcomeText"></div>
+
+  <div class="converter">
+    <label>اختر نوع التحويل:</label>
+    <select id="type">
+      <option value="length">الطول</option>
+      <option value="mass">الكتلة</option>
+      <option value="temperature">الحرارة</option>
+      <option value="time">الزمن</option>
+    </select>
+
+    <input type="number" id="inputValue" placeholder="أدخل القيمة">
+    <select id="fromUnit"></select>
+    <select id="toUnit"></select>
+
+    <button onclick="convert()">تحويل</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <footer>صنع بواسطة <strong>حسام طاهر (سحس)</strong> © 2025</footer>
+
+  <script>
+    // عرض الاسم
+    const username = localStorage.getItem("username");
+    const welcome = document.getElementById("welcomeText");
+    if (username) {
+      welcome.innerText = `مرحباً بك يا ${username} 👋`;
+    }
+
+    const units = {
+      length: ["متر", "كيلومتر", "سنتيمتر"],
+      mass: ["جرام", "كيلوجرام"],
+      temperature: ["مئوي", "فهرنهايت"],
+      time: ["ثانية", "دقيقة", "ساعة"]
+    };
+
+    const typeSelect = document.getElementById("type");
+    const fromUnit = document.getElementById("fromUnit");
+    const toUnit = document.getElementById("toUnit");
+
+    function updateUnits() {
+      const type = typeSelect.value;
+      fromUnit.innerHTML = "";
+      toUnit.innerHTML = "";
+      units[type].forEach(u => {
+        fromUnit.innerHTML += `<option value="${u}">${u}</option>`;
+        toUnit.innerHTML += `<option value="${u}">${u}</option>`;
+      });
+    }
+
+    typeSelect.addEventListener("change", updateUnits);
+    updateUnits();
+
+    function convert() {
+      const type = typeSelect.value;
+      const value = parseFloat(document.getElementById("inputValue").value);
+      const from = fromUnit.value;
+      const to = toUnit.value;
+      let result = 0;
+
+      if (isNaN(value)) {
+        document.getElementById("result").innerText = "من فضلك أدخل قيمة صحيحة";
+        return;
+      }
+
+      switch (type) {
+        case "length":
+          let valInMeter;
+          if (from === "متر") valInMeter = value;
+          else if (from === "كيلومتر") valInMeter = value * 1000;
+          else if (from === "سنتيمتر") valInMeter = value / 100;
+
+          if (to === "متر") result = valInMeter;
+          else if (to === "كيلومتر") result = valInMeter / 1000;
+          else if (to === "سنتيمتر") result = valInMeter * 100;
+          break;
+
+        case "mass":
+          let valInGram;
+          if (from === "جرام") valInGram = value;
+          else if (from === "كيلوجرام") valInGram = value * 1000;
+
+          if (to === "جرام") result = valInGram;
+          else if (to === "كيلوجرام") result = valInGram / 1000;
+          break;
+
+        case "temperature":
+          if (from === "مئوي" && to === "فهرنهايت")
+            result = (value * 9 / 5) + 32;
+          else if (from === "فهرنهايت" && to === "مئوي")
+            result = (value - 32) * 5 / 9;
+          else result = value;
+          break;
+
+        case "time":
+          let valInSeconds;
+          if (from === "ثانية") valInSeconds = value;
+          else if (from === "دقيقة") valInSeconds = value * 60;
+          else if (from === "ساعة") valInSeconds = value * 3600;
+
+          if (to === "ثانية") result = valInSeconds;
+          else if (to === "دقيقة") result = valInSeconds / 60;
+          else if (to === "ساعة") result = valInSeconds / 3600;
+          break;
+      }
+
+      document.getElementById("result").innerText = `النتيجة: ${result.toFixed(4)} ${to}`;
+    }
+  </script>
+
+</body>
+</html>
